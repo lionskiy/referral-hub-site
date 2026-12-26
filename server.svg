@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 460" fill="none" stroke="#252420" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <pattern id="lines" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(32)">
+      <path d="M0 0V6" stroke-width="1.7" opacity=".48"/>
+    </pattern>
+    <g id="spark" fill="#ff6028" stroke="none">
+      <path d="M0-22C3-6 6-3 18 0 6 3 3 6 0 22-3 6-6 3-18 0-6-3-3-6 0-22"/>
+    </g>
+    <g id="unit">
+      <path d="m211 155 167-80q8-4 16 0l164 80v53q0 6-8 10l-155 76q-10 5-20 0l-156-76q-8-4-8-10Z" fill="var(--front, #fffefa)"/>
+      <path d="M385 245v51q5 0 10-2l155-76q8-4 8-10v-53Z" fill="var(--side, #e6e3da)"/>
+      <path d="M387 248v46l163-79q6-3 6-8v-44Z" stroke="none" fill="url(#lines)"/>
+      <path d="M211 155q0-5 8-9l155-75q11-5 22 0l154 75q16 9 0 17l-155 76q-10 5-20 0l-156-76q-8-4-8-8Z" fill="var(--top, #f7f5ee)"/>
+      <path d="m216 166 157 77q12 6 24 0l153-75" stroke="white" stroke-width="2.5" opacity=".48"/>
+      <g transform="matrix(1 .49 0 1 229 191)" fill="#252420">
+        <circle r="5" fill="var(--light,#ff6127)"/><circle cx="17" r="5"/>
+        <rect x="57" y="-4" width="76" height="8" rx="4"/>
+      </g>
+      <g transform="matrix(1 -.49 0 1 451 228)" stroke-width="4.5">
+        <path d="M0 0v19m9-19v19m9-19v19m9-19v19m9-19v19m9-19v19m9-19v19m9-19v19m9-19v19m9-19v19m9-19v19"/>
+      </g>
+    </g>
+    <path id="cloud" d="M25 68C-5 68-8 25 21 22 32-12 82-9 86 28c32-6 36 40 7 40Z"/>
+    <g id="pin"><ellipse rx="10" ry="5.5" fill="#fffdf9"/><ellipse rx="4" ry="2" stroke="none" fill="#ff6127"/></g>
+  </defs>
+  <!-- Circuit traces on the ground plane -->
+  <path d="M86 348 56 363q-8 4 0 8l120 59q9 5 18 0l91-45m158 14 122-60q10-5 0-10l-39-19" stroke-width="2" stroke-dasharray="6 7"/>
+  <path d="m201 313 176-86 205 98-183 91q-12 6-23 0Z" stroke="none" fill="url(#lines)" opacity=".75"/>
+  <use href="#pin" x="86" y="348"/><use href="#pin" x="442" y="400"/>
+  <path d="M131 122v34q0 8 8 12l85 42m-28-121 79-38q10-5 20 0l52 25" stroke-dasharray="5 7" stroke-width="2"/>
+  <g transform="translate(72 49)">
+    <use href="#cloud" x="5" y="6" fill="#252420"/><use href="#cloud" fill="#fffefa"/>
+    <path d="M35 22q7-12 21-11" stroke-width="3"/>
+  </g>
+  <path d="m222 293 162-82 163 82v34l-162 80-163-80Z" fill="#262521"/>
+  <use href="#unit" y="105"/>
+  <path d="M221 212 385 291 549 212v17l-164 81-164-81Z" fill="#262521"/>
+  <use href="#unit" y="42"/>
+  <path d="M221 149 385 228 549 149v17l-164 81-164-81Z" fill="#262521"/>
+  <use href="#unit" y="-21" style="--front:#ff713e;--side:#eb4c17;--top:#ff652e;--light:#fffaf2"/>
+  <g transform="translate(385 132) scale(1 .51) rotate(-12)" stroke="#fffaf1" stroke-width="14">
+    <path d="M-70 0H70M0-70V70M-61-35 61 35M-35-61 35 61M-61 35 61-35M-35 61 35-61"/>
+  </g>
+  <!-- Floating terminal, facing the reader -->
+  <g transform="matrix(1 -.18 0 1 42 216)">
+    <rect x="10" y="11" width="217" height="151" rx="15" fill="#bbb9b0"/>
+    <rect width="217" height="151" rx="15" fill="#272725"/>
+    <path d="M1 35V15Q1 1 15 1h187q14 0 14 14v20Z" fill="#fffdf7"/>
+    <circle cx="19" cy="18" r="5" fill="#ff6127" stroke-width="1.7"/>
+    <circle cx="36" cy="18" r="5" stroke-width="1.7"/><circle cx="53" cy="18" r="5" stroke-width="1.7"/>
+    <path d="m26 65 21 18-21 18m32 0h30" stroke-width="8" stroke="#ff713d"/>
+    <path d="M27 127h36m12 0h68m12 0h22" stroke="#a3a199" stroke-width="5"/>
+  </g>
+  <use href="#spark" x="543" y="59"/>
+  <use href="#spark" transform="translate(570 83) scale(.53)"/>
+  <use href="#spark" transform="translate(25 161) scale(.64)"/>
+  <use href="#spark" transform="translate(298 408) scale(.85)"/>
+  <path d="M595 231h14m-7-7v14M219 34h14m-7-7v14M113 409h12m-6-6v12" stroke-width="2"/>
+</svg>

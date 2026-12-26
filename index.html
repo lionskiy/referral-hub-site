@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Code на VPS — Ubuntu, SSH и VS Code за 10 шагов | Referral Hub</title>
+  <meta name="description" content="Как настроить облачное рабочее место на Ubuntu, подключить VS Code и оставить задачи работать даже с закрытым ноутбуком.">
+  <meta name="robots" content="noindex,nofollow">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="Referral Hub">
+  <meta property="og:title" content="Claude Code на VPS — пошаговое руководство">
+  <meta property="og:description" content="Как настроить облачное рабочее место на Ubuntu, подключить VS Code и оставить задачи работать даже с закрытым ноутбуком.">
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="alternate" type="text/markdown" href="guide.md">
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Claude Code на VPS",
+      "description": "Как настроить облачное рабочее место на Ubuntu, подключить VS Code и оставить задачи работать даже с закрытым ноутбуком.",
+      "inLanguage": "ru",
+      "dateModified": "2026-12-26",
+      "author": {
+        "@type": "Organization",
+        "name": "Referral Hub"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "inLanguage": "ru",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Нужен ли VPN для работы через Remote SSH?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "При доступном SSH-подключении к вашему VPS отдельный VPN не требуется. В закрытой сети следуйте правилам её администратора."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Можно ли пользоваться Claude Code без рабочего стола?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Да, если вам доступен штатный вход из CLI. Графическая среда в этом руководстве нужна для работы с браузером и другими приложениями прямо на сервере."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Что произойдёт, если закрыть ноутбук?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Сеанс tmux на работающем VPS может продолжить выполнение задачи. Обычный SSH-туннель разорвётся, и после возвращения его потребуется открыть заново."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Что делать, если Claude приостановил доступ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Обратитесь в поддержку Claude и используйте процедуру апелляции из первого шага. До решения по аккаунту отложите покупки для этого сценария."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body id="top">
+<a class="skip" href="#guide">Перейти к руководству</a>
+<header><div class="wrap bar">
+  <a href="#top" class="brand"><img width="36" height="36" src="mark.svg" alt="">Referral Hub</a>
+  <nav aria-label="Разделы"><a href="#overview">Обзор</a><a href="#guide">Руководство</a><a href="#cards">Сервисы</a><a href="#faq">Вопросы</a></nav>
+  <a class="repo" href="https://github.com/lionskiy/referral-hub-site" aria-label="GitHub — открытая версия сайта"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.55v-2.15c-3.2.7-3.87-1.35-3.87-1.35-.52-1.32-1.28-1.67-1.28-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.17a11 11 0 0 1 5.75 0c2.2-1.49 3.16-1.17 3.16-1.17.62 1.58.23 2.75.11 3.04a4.45 4.45 0 0 1 1.18 3.08c0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.14c0 .31.21.66.79.55A11.5 11.5 0 0 0 12 .8Z"/></svg> GitHub <span>Исходники</span></a>
+</div></header>
+<main><article>
+  <div class="hero"><div class="wrap hero-inner">
+    <div class="copy">
+      <p class="kicker">Пошаговое руководство</p>
+      <h1>Claude Code<br>на <em>VPS</em></h1>
+      <p class="summary">Как настроить облачное рабочее место на Ubuntu, подключить VS Code и оставить задачи работать даже с закрытым ноутбуком.</p>
+      <div class="actions"><a class="button" href="#step-1">Начать настройку <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+        <a class="button secondary" href="guide.md" download><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2H5v20h14V8l-6-6Zm0 0v6h6M9 13h6m-6 4h4"/></svg> Скачать .md</a></div>
+      <div class="meta"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/></svg>10 шагов</span><time datetime="2026-12-26"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>26 декабря 2026</time></div>
+    </div>
+    <div class="art"><img src="server.svg" alt="" width="620" height="460"></div>
+  </div></div>
+  <div class="wrap layout">
+    <nav class="toc" id="guide" aria-label="Содержание">
+      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/></svg> Содержание</h2>
+      <ol><li><a href="#step-1"><span>01</span>Условия доступа</a></li>
+<li><a href="#step-2"><span>02</span>Выбор VPS</a></li>
+<li><a href="#step-3"><span>03</span>Подготовка сервера</a></li>
+<li><a href="#step-4"><span>04</span>SSH и рабочий стол</a></li>
+<li><a href="#step-5"><span>05</span>Установка Claude Code</a></li>
+<li><a href="#step-6"><span>06</span>VS Code и Remote SSH</a></li>
+<li><a href="#step-7"><span>07</span>Проброс портов</a></li>
+<li><a href="#step-8"><span>08</span>Сеансы tmux</a></li>
+<li><a href="#step-9"><span>09</span>Восстановление</a></li>
+<li><a href="#step-10"><span>10</span>Синхронизация</a></li></ol>
+      <div class="shortcuts"><a href="#cards">Карты</a><a href="#phones">Номера</a><a href="#vps">VPS</a></div>
+    </nav>
+    <div class="reading">
+      <section id="overview"><h2>Что вы хотите настроить?</h2><div class="options">
+      <div class="option"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 3v6c0 6-6 10-9 11-3-1-9-5-9-11V5zM8 12l3 3 5-6"/></svg><h3>Только VPN</h3><p>Защищённое соединение с собственной сетью. Программы и файлы остаются на вашем компьютере. Для этого сценария достаточно сетевой части шагов 1–4.</p></div>
+<div class="option"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10M6 8l2 2-2 2m5 0h4"/></svg><h3>Облачное рабочее место</h3><p>Проект, браузер и Claude Code работают на сервере. С ноутбука вы подключаетесь к нему через SSH. Все десять шагов ниже описывают эту настройку.</p></div></div></section>
+      <section id="step-1" class="step">
+    <h2><span class="num">01</span>Проверьте условия доступа</h2>
+    <p>До покупки VPS сверьте своё фактическое местоположение с <a href="https://www.anthropic.com/legal/supported-regions">правилами Anthropic</a>. Проверьте, что ваш способ доступа включает Claude Code. Если условия не позволяют работать с сервисом, остановитесь до оплаты. Для отдельного VPN аккаунт Claude не нужен.</p>
+<p>Запишите, сколько места занимают проекты, какие сборки запускаете и нужны ли Docker и браузер одновременно. Это поможет выбрать сервер на следующем шаге.</p>
+<section class="group" id="cards"><p class="kicker">Партнёрская подборка</p>
+    <h3>Выбор платёжной карты</h3><p>Если у вас уже есть подходящий способ оплаты, дополнительная карта не нужна. Сверьте страну выпуска и платёжный адрес с <a href="https://support.claude.com/en/articles/9402418-why-was-my-card-declined">условиями оплаты Claude</a>. Для новой карты уточните требования к оформлению, срок обслуживания, повторное пополнение через СБП и стоимость конвертации. Условия ниже взяты с витрин на дату материала. Приём платежа конкретным сервисом не гарантирован.</p>
+<p>Referral Hub может получить вознаграждение при покупке по партнёрской ссылке. Во всех трёх подборках такие ссылки подписаны.</p>
+
+    <div class="offers"><div class="offer"><h4>Grinny</h4><p>Выпуск карты «Для подписок» — 1 990 ₽, обслуживание — 0 ₽ в месяц. Конвертация включена в курс СБП. Плата за операцию — $0,35. Уточните страну эмиссии перед выпуском.</p>
+        <div class="links"><a href="https://t.me/grinnypay_bot?start=ref_DQ9X8Y" rel="sponsored" aria-label="Grinny — Партнёрская ссылка">Партнёрская ссылка<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> · <a href="https://grinny.io/tariffs" aria-label="Grinny — Тарифы">Тарифы<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></div>
+<div class="offer"><h4>Oqla</h4><p>Выпуск карты для подписок — $15, минимальное пополнение — $10. Сумму с комиссиями СБП покажут в заказе. Сервис указывает Сингапур как страну BIN. Подтвердите эмитента до выпуска.</p>
+        <div class="links"><a href="https://oqla.ai/cards/subscriptions?partner=7FzgNzxC8BDE1yfb7F0p3IiW&amp;pid=BKL2v5VRC8JG9brQwv9zlkVE&amp;type=ads&amp;utm_source=partner&amp;utm_medium=affiliate&amp;utm_campaign=vpn&amp;utm_content=subscription_card" rel="sponsored" aria-label="Oqla — Партнёрская ссылка">Партнёрская ссылка<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> · <a href="https://oqla.ai/tariffs" aria-label="Oqla — Тарифы">Тарифы<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></div>
+<div class="offer"><h4>Laba Pay</h4><p>Для Laba Online сервис указывает Сингапур, выпуск за 1 890 ₽ и комиссию за пополнение 3,5%. Сверьте данные эмитента и курс при оформлении.</p>
+        <div class="links"><a href="https://t.me/labapaybot?startapp=ref_81JBHWGB6P" rel="sponsored" aria-label="Laba Pay — Партнёрская ссылка">Партнёрская ссылка<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> · <a href="https://laba-pay.com/" aria-label="Laba Pay — Тарифы">Тарифы<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></div>
+<div class="offer"><h4>Плати по всему миру</h4><p>На витрине карта «Для подписок» стоит 2 990 ₽. Сбор $0,25 относится к транзакции. Страну выпуска и комиссию за повторное пополнение уточните отдельно.</p>
+        <div class="links"><a href="https://platipomiru.com/" aria-label="Плати по всему миру — Официальный сайт">Официальный сайт<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> · Без реферала</div></div></div></section>
+<h3>У вас уже есть аккаунт Claude?</h3><ul>
+<li><strong>Аккаунт действует.</strong> Используйте его. Повторно регистрироваться не нужно.</li>
+<li><strong>Аккаунта ещё нет.</strong> Если вам доступна регистрация, подготовьте почту. Войти через почту или Google можно будет на шаге 5.</li>
+<li><strong>Доступ приостановлен или заблокирован.</strong> До покупки подписки или сервера обратитесь в <a href="https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals">поддержку и подайте апелляцию</a>. Дождитесь решения по своей учётной записи.</li>
+</ul>
+
+<section class="group" id="phones"><p class="kicker">Партнёрская подборка</p>
+    <h3>Продлеваемые номера</h3><p>При регистрации в Claude <a href="https://support.claude.com/en/articles/8287232-verify-your-phone-number">потребуется личный номер из поддерживаемого региона</a> с приёмом SMS. VoIP, стационарные номера и номера, созданные в приложениях, не подходят.</p>
+<p>При <a href="https://support.google.com/accounts/answer/27441">создании аккаунта Google</a> иногда требуется <a href="https://support.google.com/accounts/answer/114129">проверка телефона</a>. Для восстановления лучше использовать свой мобильный номер, к которому сохранится доступ. Если нужен отдельный номер для связи, сравните варианты с продлением. Уточните тип линии, срок закрепления, условия возврата номера и приём нужных SMS. Получение обычных сообщений не гарантирует доставку кодов.</p>
+<p>Оба варианта ниже приведены для связи. Их совместимость с проверками Claude и Google не подтверждена. Обе ссылки обычные.</p>
+
+    <div class="offers"><div class="offer"><h4>Telnum</h4><p>Сингапур, +65. В каталоге Mobile SMS Only указаны $25 за подключение и $40 в месяц. Только SMS, без звонков. Уточните срок продления до отключения.</p>
+        <div class="links"><a href="https://telnum.net/countries/singapore/" aria-label="Telnum — Официальный сайт">Официальный сайт<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> · Без реферала</div></div>
+<div class="offer"><h4>Quackr</h4><p>Выделенный номер non-VoIP, только входящие SMS. Общий тариф Private — от $14,99 в месяц. Для США (+1) отдельно проверьте наличие, цену и продление.</p>
+        <div class="links"><a href="https://quackr.io/pricing" aria-label="Quackr — Официальный сайт">Официальный сайт<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> · Без реферала</div></div></div></section>
+<h3>Должны ли совпадать страны карты, номера и IP?</h3><blockquote>
+<p><strong>Авторская гипотеза.</strong> Сопоставление этих стран может помочь разобраться в условиях оплаты. В приведённых правилах Google и Anthropic нет общего требования об их совпадении. Влияние IP на выбор региона аккаунта Google не подтверждено. VPN, карта и VPS не меняют ваше право пользоваться сервисом.</p>
+</blockquote>
+
+  </section>
+<section id="step-2" class="step">
+    <h2><span class="num">02</span>Выберите VPS под нагрузку</h2>
+    <p><strong>Для VPN</strong> сравните цену готового сервиса с арендой и обслуживанием своего сервера. Важны скорость канала, лимит трафика и правила хостера. Графическая среда не нужна.</p>
+<p><strong>Для разработки</strong> в <a href="https://www.youtube.com/watch?v=OiTr-ucIV3o">исходном разборе Vibecoder School</a> стартовый ориентир — 2 vCPU и 8 ГБ RAM. В <a href="https://code.claude.com/docs/en/setup">требованиях Claude Code</a> указано от 4 ГБ RAM. Браузер, сборки и контейнеры могут потребовать больше памяти.</p>
+<section class="group" id="vps"><p class="kicker">Партнёрская подборка</p>
+    <h3>Выбор VPS</h3><p>Сравнивайте одинаковые ресурсы и период оплаты. Проверьте Ubuntu LTS, аварийную консоль, публичный IPv4, лимит трафика и доступные способы оплаты. Цены из каталогов могут отличаться от итогового чека и стоимости продления.</p>
+
+    <div class="offers"><div class="offer"><h4>Timeweb</h4><p>В списке площадок есть Буффало, США (BUF-2). В конфигураторе проверьте доступные vCPU, RAM и диск, затем посчитайте стоимость с IPv4 и продлением.</p>
+        <div class="links"><a href="https://timeweb.cloud/?i=36276&amp;utm_source=github&amp;utm_medium=referral&amp;utm_campaign=cloudlabdesktop" rel="sponsored" aria-label="Timeweb — Партнёрская ссылка">Партнёрская ссылка<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> · <a href="https://timeweb.cloud/docs/services-by-region" aria-label="Timeweb — Локации">Локации<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></div>
+<div class="offer"><h4>RackNerd</h4><p>В каталоге KVM для Лос-Анджелеса, США — 4 ядра, 4 ГБ RAM, 130 ГБ SSD и один IPv4 за $24,59 в месяц. Проверьте город и цену следующего периода.</p>
+        <div class="links"><a href="https://www.racknerd.com/kvm-vps" aria-label="RackNerd — Официальный сайт">Официальный сайт<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> · Без реферала</div></div>
+<div class="offer"><h4>is*hosting</h4><p>Сингапур, Medium — 3 ядра, 4 ГБ RAM, 40 ГБ SSD, от $19,99 в месяц. IPv4 выбирается отдельно. Проверьте полную стоимость продления.</p>
+        <div class="links"><a href="https://ishosting.com/en/vps/sg" aria-label="is*hosting — Официальный сайт">Официальный сайт<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> · Без реферала</div></div>
+<div class="offer"><h4>HostHatch</h4><p>Для варианта в США или Сингапуре проверьте наличие в панели. Сравните 4 и 8 ГБ RAM, число ядер, объём диска, плату за IPv4 и срок продления.</p>
+        <div class="links"><a href="https://console.hosthatch.com/a/5941" rel="sponsored" aria-label="HostHatch — Партнёрская ссылка">Партнёрская ссылка<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a> · <a href="https://hosthatch.com/products" aria-label="HostHatch — Каталог">Каталог<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></div></div></section>
+<h3>Три разных параметра</h3><ul>
+<li><strong>Страна карты</strong> — по данным эмитента выбранного тарифа.</li>
+<li><strong>Локация VPS</strong> — по площадке в заказе хостера.</li>
+<li><strong>Страна IPv4</strong> — по геолокации выданного адреса. Базы могут расходиться между собой и с локацией сервера.</li>
+</ul>
+
+  </section>
+<section id="step-3" class="step">
+    <h2><span class="num">03</span>Подготовьте сервер</h2>
+    <ol>
+<li>Войдите в панель хостера. Если учётной записи ещё нет, укажите действительные данные. Выберите Ubuntu LTS, площадку, ресурсы и срок аренды. Для графической среды убедитесь, что доступна консоль с экраном и клавиатурой.</li>
+<li>Добавьте публичный SSH-ключ, если он уже есть. Если нет, создайте его по инструкции следующего шага. Перед оплатой сверьте итог, платёжный адрес и продление.</li>
+<li>После запуска откройте консоль хостера. Запишите IP, порт SSH и имя первого пользователя. Сохраните данные доступа в менеджере паролей. Проверьте локацию и геолокацию IPv4.</li>
+<li>Получите отпечаток ключа сервера через доверенную консоль. Для ключа Ed25519 выполните на VPS следующую команду.</li>
+</ol>
+<pre><code class="language-bash">ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+</code></pre>
+<p><strong>Проверка.</strong> Консоль работает независимо от SSH. Вы знаете, как войти в неё, если ошибётесь в настройках сети.</p>
+
+  </section>
+<section id="step-4" class="step">
+    <h2><span class="num">04</span>Настройте SSH и рабочий стол</h2>
+    <blockquote>
+<p><strong>Установщик в разработке.</strong> Планируем автоматизировать обновление Ubuntu, установку зависимостей, настройку защищённого рабочего стола и Chrome. Проверенной версии для скачивания пока нет. Ниже описана ручная настройка.</p>
+</blockquote>
+<h3>Ключ и первый вход</h3><p>Установите <a href="https://code.visualstudio.com/">VS Code</a> для разработки. В Terminal на macOS или PowerShell на Windows проверьте <code>ssh -V</code>. Создайте на компьютере отдельную пару ключей с парольной фразой. Если файл уже есть, выберите другое имя.</p>
+<pre><code class="language-bash">ssh-keygen -t ed25519 -f ~/.ssh/hub_vps
+</code></pre>
+<p>Передайте хостеру только файл <code>hub_vps.pub</code> или добавьте его содержимое отдельной строкой в <code>~/.ssh/authorized_keys</code> нужного пользователя через консоль. Закрытый ключ <code>hub_vps</code> остаётся у вас. В примерах замените тестовый адрес, порт и имя пользователя на свои.</p>
+<pre><code class="language-bash">ssh -i ~/.ssh/hub_vps -p 22 dev@192.0.2.10
+</code></pre>
+<p>Сравните тип ключа и отпечаток с полученными через консоль. При расхождении остановитесь. Если хостер дал только root, создайте обычную учётную запись командой <code>adduser dev</code> из консоли администратора, добавьте ей публичный ключ и проверьте вход в новом окне. Для администрирования сохраните отдельную учётную запись с доступом к sudo.</p>
+
+<h3>Обновления и защита</h3><p>Из учётной записи администратора обновите пакеты. Для разработки установите Git и tmux.</p>
+<pre><code class="language-bash">sudo apt update
+sudo apt upgrade
+sudo apt install git tmux
+</code></pre>
+<p>По <a href="https://ubuntu.com/server/docs/how-to/security/firewalls/">инструкции UFW</a> сначала разрешите свой фактический SSH-порт с доверенного адреса, затем включите межсетевой экран. Проверьте также правила сети у хостера. Держите первую сессию открытой, пока не проверите вторую. Ограничивайте парольный вход и прямой вход root только после проверки ключа, доступа администратора и аварийной консоли. До применения изменений проверьте конфигурацию <a href="https://ubuntu.com/server/docs/how-to/security/openssh-server/">OpenSSH</a> командой <code>sudo sshd -t</code>.</p>
+<p><strong>Если нужен только VPN</strong>, перейдите к <a href="https://ubuntu.com/server/docs/how-to/wireguard-vpn/">настройке WireGuard в Ubuntu</a>. Определите нужные маршруты, разрешите выбранный UDP-порт и проверьте соединение с клиента. Остальные шаги посвящены разработке.</p>
+
+<h3>Удалённый рабочий стол и Chrome</h3><p>Для полного рабочего места используйте Ubuntu Desktop с функцией Remote Login. На серверном образе без графической среды сначала установите <code>sudo apt install ubuntu-desktop</code> от администратора. Проверьте свободное место и сохраните работу перед перезагрузкой.</p>
+<ol>
+<li>Закройте публичный доступ к RDP и VNC в правилах хостера и Ubuntu. В графической консоли откройте настройки системы, затем <a href="https://ubuntu.com/desktop/docs/en/latest/how-to/share-your-desktop-remotely/">Remote Desktop → Remote Login</a>. Включите удалённый вход, проверьте его реквизиты, отпечаток сертификата и порт. Выйдите из графического сеанса.</li>
+<li>На ноутбуке откройте <a href="https://man.openbsd.org/ssh">локальный SSH-туннель</a>. Здесь порт RDP на сервере — 3389, а локальный — 13389. Оставьте терминал открытым.</li>
+</ol>
+<pre><code class="language-bash">ssh -N -o ExitOnForwardFailure=yes -i ~/.ssh/hub_vps -p 22 -L 127.0.0.1:13389:127.0.0.1:3389 dev@192.0.2.10
+</code></pre>
+<p>Подключите RDP-клиент к <code>127.0.0.1:13389</code>, проверьте сертификат и войдите под обычным пользователем. Скачайте DEB для своей архитектуры с <a href="https://www.google.com/chrome/">сайта Chrome</a> и <a href="https://support.google.com/chrome/answer/95346?hl=ru">установите браузер</a> в Ubuntu.</p>
+<p><strong>Проверка.</strong> Рабочий стол открывается через туннель, Chrome запускается на VPS. Только теперь переходите к входу в сервисы.</p>
+
+  </section>
+<section id="step-5" class="step">
+    <h2><span class="num">05</span>Войдите и установите Claude Code</h2>
+    <p>Откройте Chrome на рабочем столе VPS. Используйте свой действующий аккаунт. Если вы вправе зарегистрироваться впервые, следуйте <a href="https://support.claude.com/en/articles/8325609-how-do-i-sign-up-for-the-pro-plan">инструкции Claude</a> с настоящими данными. При входе через Google пройдите запрошенные проверки и настройте <a href="https://support.google.com/accounts/answer/183723">способы восстановления</a>, включая резервную почту.</p>
+<p>Под обычным пользователем VPS сверьте адрес скрипта с <a href="https://code.claude.com/docs/en/setup">инструкцией установки Claude Code</a>. Скачайте его в пустую папку и прочтите перед запуском. Это официальный установщик CLI, он не настраивает рабочий стол.</p>
+<pre><code class="language-bash">curl -fsSL https://claude.ai/install.sh -o install-claude.sh &amp;&amp; less install-claude.sh
+</code></pre>
+<p>Если проверили файл и доверяете ему, выйдите из просмотра клавишей <code>q</code> и выполните <code>bash install-claude.sh</code>. Откройте новый терминал и запустите Claude Code в отдельной пустой папке.</p>
+<pre><code class="language-bash">mkdir -p ~/work/check
+cd ~/work/check
+claude --version
+claude
+</code></pre>
+<p>Следуйте <a href="https://code.claude.com/docs/en/authentication">подсказкам авторизации</a>. Если браузер не открылся, используйте ссылку, которую показал CLI. При запросе подтверждения личности следуйте официальной процедуре.</p>
+<p><strong>Проверка.</strong> Отправьте короткий запрос «Ответь одним словом „готово“, без запуска команд». Убедитесь, что получили ответ и работаете без root.</p>
+
+  </section>
+<section id="step-6" class="step">
+    <h2><span class="num">06</span>Подключите VS Code через Remote SSH</h2>
+    <p>На компьютере установите <a href="https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh">Remote – SSH от Microsoft</a>. Добавьте в локальный <code>~/.ssh/config</code> профиль с теми же параметрами, которые проверили на шаге 4.</p>
+<pre><code class="language-text">Host hub-vps
+    HostName 192.0.2.10
+    User dev
+    Port 22
+    IdentityFile ~/.ssh/hub_vps
+</code></pre>
+<ol>
+<li>Откройте палитру команд сочетанием <code>Cmd+Shift+P</code> на Mac или <code>Ctrl+Shift+P</code> в Windows.</li>
+<li>Выполните <code>Remote-SSH: Connect to Host...</code> и выберите <code>hub-vps</code>. Откройте папку проекта, например <code>~/work/check</code>. Доверяйте только проверенным файлам.</li>
+<li>В удалённом окне установите нужные расширения на SSH-хост, включая <a href="https://code.claude.com/docs/en/vs-code">Claude Code</a>. В терминале этого окна выполните <code>hostname</code>, <code>pwd</code> и <code>claude</code>.</li>
+</ol>
+<p><strong>Проверка.</strong> В строке состояния виден SSH-хост, терминал показывает каталог на VPS, а расширение видит файлы проекта. <a href="https://code.visualstudio.com/docs/remote/ssh">Руководство Microsoft</a> поможет проверить настройки.</p>
+
+  </section>
+<section id="step-7" class="step">
+    <h2><span class="num">07</span>Откройте приложение через туннель</h2>
+    <p>Запустите сервер разработки на <code>127.0.0.1</code> внутри VPS. Для проверки можно отдать пустую тестовую папку через Python 3. Сначала убедитесь, что в ней нет личных файлов.</p>
+<pre><code class="language-bash">cd ~/work/check &amp;&amp; python3 -m http.server 5173 --bind 127.0.0.1
+</code></pre>
+<p>В панели <code>Ports</code> удалённого окна VS Code нажмите <code>Forward a Port</code>. Укажите порт приложения, в примере <code>5173</code>. Сохраните локальную привязку к loopback и откройте адрес, который предложит редактор, например <code>http://localhost:5173</code>. Если порт занят, локальный номер может отличаться.</p>
+<p><strong>Проверка.</strong> Страница видна на ноутбуке. Остановите проброс и обновите её, чтобы проверить, что соединение закрылось. Публичный порт не нужен. Завершите тестовый сервер клавишами <code>Ctrl+C</code>.</p>
+
+  </section>
+<section id="step-8" class="step">
+    <h2><span class="num">08</span>Сохраните сеанс в tmux</h2>
+    <p>В терминале VPS создайте именованный сеанс <a href="https://github.com/tmux/tmux/wiki/Getting-Started">tmux</a>. Первую команду выполните в SSH, вторую — уже внутри нового сеанса.</p>
+<pre><code class="language-bash">tmux new -s claude
+claude
+</code></pre>
+<p>Нажмите <code>Ctrl+B</code>, отпустите клавиши и нажмите <code>D</code>. Теперь можно отключить SSH. После повторного входа проверьте список сеансов и вернитесь в нужный.</p>
+<pre><code class="language-bash">tmux ls
+tmux attach -t claude
+</code></pre>
+<p><strong>Проверка.</strong> На экране прежний диалог. Задание может ждать вашего подтверждения. Сохраняйте результаты и логи отдельно. Перезагрузка VPS, нехватка места или лимиты сервиса могут прервать работу.</p>
+
+  </section>
+<section id="step-9" class="step">
+    <h2><span class="num">09</span>Восстановите подключение</h2>
+    <ol>
+<li>Через панель хостера проверьте состояние VPS, IP и порт. Выполните <code>ssh hub-vps</code>. Если после переустановки изменился ключ хоста, снова сверьте отпечаток через консоль. Не отключайте проверку и не удаляйте запись вслепую.</li>
+<li>Для графического сеанса заново откройте туннель из шага 4 и подключитесь по RDP. Оставьте VNC и RDP закрытыми для интернета.</li>
+<li>В VS Code выберите прежний профиль и папку. Проверьте <code>tmux ls</code>, состояние файлов и логи. При истечении авторизации пройдите штатный вход заново.</li>
+</ol>
+<p><strong>Проверка.</strong> Вы видите нужный проект и последние сохранённые изменения. Перед повторным запуском задания убедитесь, что оно уже не выполняется.</p>
+
+  </section>
+<section id="step-10" class="step">
+    <h2><span class="num">10</span>Настройте синхронизацию файлов</h2>
+    <p>Если достаточно Remote SSH, храните рабочую копию на VPS. Для работы на двух устройствах выберите один каталог и согласуйте, какие файлы разрешено передавать.</p>
+<ol>
+<li>Для исходного кода используйте закрытый <a href="https://git-scm.com/docs/git-push">Git-репозиторий</a> с ограниченным доступом. Исключите ключи, <code>.env</code>, токены и персональные данные. Проверьте также уже отслеживаемые файлы.</li>
+<li>На первом устройстве выполните <code>git status</code>, добавьте по имени только нужные файлы и просмотрите <code>git diff --cached</code>. Сохраните изменения коммитом и отправьте в согласованную ветку.</li>
+<li>На втором устройстве в той же ветке проверьте чистоту рабочей копии и выполните <code>git pull --ff-only</code>. При расхождении истории остановитесь и разберите отличия.</li>
+</ol>
+<p><strong>Проверка.</strong> Сравните <code>git rev-parse HEAD</code> на обоих устройствах. Для запуска команд на ноутбуке из удалённой среды требуется отдельное разрешение. Ограничьте его нужной папкой, подтверждайте рискованные операции и заранее проверьте отзыв доступа.</p>
+
+  </section>
+      <section id="faq"><h2>Частые вопросы
+</h2><h3>Нужен ли VPN для работы через Remote SSH?</h3><p>При доступном SSH-подключении к вашему VPS отдельный VPN не требуется. В закрытой сети следуйте правилам её администратора.</p>
+<h3>Можно ли пользоваться Claude Code без рабочего стола?</h3><p>Да, если вам доступен штатный вход из CLI. Графическая среда в этом руководстве нужна для работы с браузером и другими приложениями прямо на сервере.</p>
+<h3>Что произойдёт, если закрыть ноутбук?</h3><p>Сеанс tmux на работающем VPS может продолжить выполнение задачи. Обычный SSH-туннель разорвётся, и после возвращения его потребуется открыть заново.</p>
+<h3>Что делать, если Claude приостановил доступ?</h3><p>Обратитесь в поддержку Claude и используйте процедуру апелляции из первого шага. До решения по аккаунту отложите покупки для этого сценария.</p></section>
+    </div>
+  </div>
+</article></main>
+<footer><div class="wrap bar"><a href="#top" class="brand"><img width="36" height="36" src="mark.svg" alt="">Referral Hub</a><a href="https://github.com/lionskiy/referral-hub-site">GitHub · Исходники сайта</a><a href="#top">Наверх <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></div></footer>
+</body>
+</html>
